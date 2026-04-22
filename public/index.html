@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard SIEG</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/outfit@5/400.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@fontsource/outfit@5/500.css" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#0e0e17;--card:#181826;--card2:#1f1f30;--b:rgba(255,255,255,.07);
+  --t:#e0e0f0;--m:#7878a0;
+  --alpha:#3b9ae1;--bravo:#2ecc71;--charlie:#f39c12;--delta:#a55eea;
+  --red:#e05555;--green:#1d9e75;--amber:#e09020;
+}
+html,body{background:var(--bg);color:var(--t);font-family:'Outfit',system-ui,sans-serif;font-size:13px;min-height:100vh;}
+.dash{max-width:1400px;margin:0 auto;padding:0;}
+
+/* Header */
+.hdr{display:flex;align-items:center;gap:10px;padding:12px 20px;border-bottom:0.5px solid var(--b);background:var(--card);position:sticky;top:0;z-index:10;}
+.hdr-title{font-size:14px;font-weight:500;}
+.badge{display:inline-block;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:500;}
+.bdg-q{background:rgba(59,154,225,.15);color:#3b9ae1;}
+.tabs{display:flex;gap:2px;margin-left:auto;}
+.tb{background:none;border:none;color:var(--m);font-size:11px;font-family:inherit;padding:5px 12px;border-radius:6px;cursor:pointer;transition:all .15s;}
+.tb:hover{color:var(--t);}
+.tb.on{background:rgba(255,255,255,.08);color:var(--t);}
+.status-dot{width:7px;height:7px;border-radius:50%;background:var(--m);margin-left:8px;transition:background .3s;}
+.status-dot.ok{background:var(--green);}
+.status-dot.err{background:var(--red);}
+
+/* Filter bar */
+.fbar{display:flex;align-items:center;gap:10px;padding:8px 20px;background:rgba(0,0,0,.2);border-bottom:0.5px solid var(--b);flex-wrap:wrap;}
+.fbar-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.flbl{font-size:10px;color:var(--m);white-space:nowrap;}
+.factions{display:flex;gap:3px;}
+.faction{background:none;border:0.5px solid var(--b);color:var(--m);font-size:9px;font-family:inherit;padding:2px 6px;border-radius:4px;cursor:pointer;transition:all .15s;}
+.faction:hover{color:var(--t);border-color:rgba(255,255,255,.2);}
+.sprints{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
+.sck{display:none;}
+.sprint-chip{display:inline-flex;flex-direction:column;align-items:center;padding:4px 8px;border-radius:6px;border:0.5px solid var(--b);cursor:pointer;transition:all .15s;background:var(--card2);user-select:none;gap:1px;}
+.sprint-chip:hover{border-color:rgba(255,255,255,.2);}
+.sprint-chip.checked{background:rgba(59,154,225,.15);border-color:rgba(59,154,225,.4);}
+.sprint-chip.current{border-color:var(--amber);}
+.sprint-chip.current.checked{background:rgba(224,144,32,.12);border-color:var(--amber);}
+.sprint-chip-id{font-size:10px;font-weight:500;color:var(--t);}
+.sprint-chip-date{font-size:8px;color:var(--m);}
+.sprint-chip.current .sprint-chip-id::after{content:'·';color:var(--amber);margin-left:3px;}
+.fsep{width:0.5px;height:24px;background:var(--b);flex-shrink:0;}
+select,input[type=date]{background:var(--card2);color:var(--t);border:0.5px solid var(--b);border-radius:5px;padding:3px 7px;font-size:10px;font-family:inherit;outline:none;}
+select:focus,input[type=date]:focus{border-color:rgba(59,154,225,.5);}
+.abtn{background:var(--alpha);color:#fff;border:none;border-radius:5px;padding:4px 14px;font-size:10px;font-family:inherit;cursor:pointer;transition:opacity .15s;font-weight:500;}
+.abtn:hover{opacity:.85;}
+.abtn:disabled{opacity:.4;cursor:default;}
+.fbar-loading{font-size:10px;color:var(--m);font-style:italic;}
+
+/* Panels */
+.pnl{padding:16px 20px;display:none;}
+.pnl.on{display:block;}
+
+/* Grids */
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;}
+@media(max-width:900px){.g4{grid-template-columns:repeat(2,1fr);}.g3{grid-template-columns:1fr 1fr;}.g2{grid-template-columns:1fr;}}
+@media(max-width:500px){.g4,.g3{grid-template-columns:1fr;}}
+
+/* KPI cards */
+.kpi{background:var(--card);border:0.5px solid var(--b);border-radius:8px;padding:12px 14px;}
+.kpi-lbl{font-size:9px;color:var(--m);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;}
+.kpi-val{font-size:22px;font-weight:500;line-height:1.2;}
+.kpi-sub{font-size:9px;color:var(--m);margin-top:2px;}
+.kpi-p85{font-size:10px;color:var(--amber);margin-top:2px;}
+
+/* Section cards */
+.sec{background:var(--card);border:0.5px solid var(--b);border-radius:8px;padding:14px;margin-top:10px;}
+.stitle{font-size:11px;font-weight:500;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;}
+.stitle-lbl{display:flex;align-items:center;gap:6px;}
+.cw{position:relative;width:100%;}
+
+/* Chips */
+.chip{display:inline-flex;align-items:center;padding:1px 7px;border-radius:4px;font-size:9px;font-weight:500;}
+.cg{background:rgba(29,158,117,.18);color:#1d9e75;}
+.cr{background:rgba(224,85,85,.18);color:#e05555;}
+.ca{background:rgba(224,144,32,.18);color:#e09020;}
+.cb{background:rgba(59,154,225,.18);color:#3b9ae1;}
+.cp{background:rgba(165,94,234,.18);color:#a55eea;}
+
+/* Progress bar */
+.pb{height:5px;border-radius:3px;background:rgba(255,255,255,.07);overflow:hidden;}
+.pf{height:100%;border-radius:3px;transition:width .4s ease;}
+
+/* Type badges */
+.btype{display:inline-block;padding:1px 6px;border-radius:3px;font-size:10px;}
+.bi{background:rgba(59,154,225,.2);color:#3b9ae1;}
+.bb{background:rgba(224,85,85,.2);color:#e05555;}
+.bt{background:rgba(165,94,234,.2);color:#a55eea;}
+
+/* Tables */
+table{width:100%;border-collapse:collapse;}
+th{font-size:9px;color:var(--m);font-weight:500;text-align:left;padding:5px 7px;border-bottom:0.5px solid var(--b);}
+td{font-size:11px;padding:6px 7px;border-bottom:0.5px solid rgba(255,255,255,.025);vertical-align:middle;}
+tr:last-child td{border:none;}
+tr:hover td{background:rgba(255,255,255,.02);}
+th.r,td.r{text-align:right;}
+th.c,td.c{text-align:center;}
+
+/* Loading / empty */
+.loading{color:var(--m);font-size:11px;padding:20px;text-align:center;}
+.empty{color:var(--m);font-size:11px;padding:16px;text-align:center;font-style:italic;}
+
+/* Insight box */
+.insight{background:rgba(224,144,32,.08);border:0.5px solid rgba(224,144,32,.25);border-radius:6px;padding:10px 12px;margin-top:8px;font-size:10px;color:var(--amber);line-height:1.6;}
+.insight-title{font-weight:500;margin-bottom:4px;font-size:9px;text-transform:uppercase;letter-spacing:.05em;}
+
+/* Donut wrapper */
+.donuts{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.donut-wrap{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;}
+.donut-canvas{position:relative;width:120px;height:120px;}
+.donut-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;}
+.donut-pct{font-size:18px;font-weight:500;}
+.donut-sub{font-size:9px;color:var(--m);}
+.donut-lbl{font-size:10px;font-weight:500;}
+
+/* Scatter */
+.scatter-wrap{height:180px;position:relative;}
+
+/* Team color dots */
+.tdot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px;vertical-align:middle;}
+
+/* Sprint bar rows */
+.sprint-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.sprint-name{font-size:10px;color:var(--m);width:28px;flex-shrink:0;}
+.sprint-bar-wrap{flex:1;display:flex;flex-direction:column;gap:2px;}
+.sprint-bar-row{display:flex;align-items:center;gap:6px;}
+.sprint-bar-label{font-size:9px;color:var(--m);width:50px;flex-shrink:0;}
+.sprint-val{font-size:10px;font-weight:500;width:28px;flex-shrink:0;text-align:right;}
+
+/* Meta line chart overlay note */
+.meta-note{font-size:9px;color:var(--m);margin-top:4px;}
+</style>
+</head>
+<body>
+<div class="dash">
+
+  <!-- Header -->
+  <div class="hdr">
+    <span class="hdr-title">SIEG</span>
+    <span class="badge bdg-q">Q2 2026</span>
+    <span id="status-dot" class="status-dot" title="Conexão Azure DevOps"></span>
+    <div class="tabs">
+      <button class="tb on" data-p="prod">Produtividade</button>
+      <button class="tb" data-p="esf">Esforço</button>
+      <button class="tb" data-p="aud">Controle e Auditoria</button>
+    </div>
+  </div>
+
+  <!-- Filter bar -->
+  <div class="fbar">
+    <div class="fbar-row">
+      <span class="flbl">Sprint</span>
+      <div class="factions">
+        <button class="faction" onclick="selectAllSprints()">Todas</button>
+        <button class="faction" onclick="clearSprints()">Nenhuma</button>
+      </div>
+      <div class="sprints" id="sprint-chips"><span class="fbar-loading">carregando…</span></div>
+    </div>
+    <div class="fsep"></div>
+    <div class="fbar-row">
+      <span class="flbl">Time</span>
+      <select id="team-filter">
+        <option value="all">Todos</option>
+      </select>
+    </div>
+    <div class="fsep"></div>
+    <div class="fbar-row">
+      <span class="flbl">Período</span>
+      <input type="date" id="date-from">
+      <span style="font-size:10px;color:var(--m)">até</span>
+      <input type="date" id="date-to">
+    </div>
+    <button class="abtn" id="apply-btn" onclick="applyFilters()">Aplicar</button>
+  </div>
+
+  <!-- ═══════════════ PRODUTIVIDADE ═══════════════ -->
+  <div class="pnl on" id="pnl-prod">
+
+    <!-- KPIs -->
+    <div class="g4" id="kpi-row">
+      <div class="kpi"><div class="kpi-lbl">Cycle Time Issue</div><div class="kpi-val" id="ct-issue-med">–</div><div class="kpi-sub">mediana (dias)</div><div class="kpi-p85" id="ct-issue-p85"></div></div>
+      <div class="kpi"><div class="kpi-lbl">Cycle Time Bug</div><div class="kpi-val" id="ct-bug-med">–</div><div class="kpi-sub">mediana (dias)</div><div class="kpi-p85" id="ct-bug-p85"></div></div>
+      <div class="kpi"><div class="kpi-lbl">Throughput Total</div><div class="kpi-val" id="tp-total">–</div><div class="kpi-sub">itens entregues</div></div>
+      <div class="kpi"><div class="kpi-lbl">Sprint Completion</div><div class="kpi-val" id="sc-pct">–</div><div class="kpi-sub">média das sprints</div></div>
+    </div>
+
+    <!-- Throughput por sprint -->
+    <div class="sec">
+      <div class="stitle"><span class="stitle-lbl">Throughput por Sprint</span></div>
+      <div class="cw" style="height:200px"><canvas id="chart-throughput-sprint"></canvas></div>
+    </div>
+
+    <!-- Throughput por tipo + por dev -->
+    <div class="g2" style="margin-top:10px">
+      <div class="sec">
+        <div class="stitle"><span class="stitle-lbl">Por Tipo</span></div>
+        <div class="cw" style="height:180px"><canvas id="chart-throughput-tipo"></canvas></div>
+      </div>
+      <div class="sec">
+        <div class="stitle"><span class="stitle-lbl">Por Dev (Top 10)</span></div>
+        <div id="throughput-dev-list" class="loading">Carregando…</div>
+      </div>
+    </div>
+
+    <!-- Épicos -->
+    <div class="sec">
+      <div class="stitle"><span class="stitle-lbl">Épicos do Quarter</span></div>
+      <div class="g2">
+        <div>
+          <div class="donuts">
+            <div class="donut-wrap">
+              <div class="donut-canvas"><canvas id="chart-donut-delivery"></canvas><div class="donut-center"><div class="donut-pct" id="donut-delivery-pct">–</div><div class="donut-sub">concluídos</div></div></div>
+              <div class="donut-lbl">Delivery</div>
+            </div>
+            <div class="donut-wrap">
+              <div class="donut-canvas"><canvas id="chart-donut-discovery"></canvas><div class="donut-center"><div class="donut-pct" id="donut-discovery-pct">–</div><div class="donut-sub">concluídos</div></div></div>
+              <div class="donut-lbl">Discovery</div>
+            </div>
+          </div>
+          <!-- Planejado vs Não planejado -->
+          <div style="margin-top:12px">
+            <div class="kpi-lbl" style="margin-bottom:6px">Planejado vs Não planejado</div>
+            <div class="pb" style="height:8px"><div class="pf" id="pb-planejado" style="background:var(--alpha);width:0%"></div></div>
+            <div style="display:flex;justify-content:space-between;margin-top:4px">
+              <span style="font-size:9px;color:var(--m)">Planejado: <span id="lbl-planejado" style="color:var(--t)">–</span></span>
+              <span style="font-size:9px;color:var(--m)">Out of Scope: <span id="lbl-outofscope" style="color:var(--amber)">–</span></span>
+            </div>
+          </div>
+        </div>
+        <div id="epicos-table-wrap">
+          <div class="loading">Carregando…</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sprint Completion -->
+    <div class="sec">
+      <div class="stitle"><span class="stitle-lbl">Sprint Completion</span></div>
+      <div id="sprint-completion-wrap" class="loading">Carregando…</div>
+    </div>
+
+    <!-- Cycle Time Scatter -->
+    <div class="sec">
+      <div class="stitle"><span class="stitle-lbl">Cycle Time — Scatter (últimos 90 dias)</span></div>
+      <div class="cw scatter-wrap"><canvas id="chart-scatter"></canvas></div>
+    </div>
+
+  </div>
+
+  <!-- ═══════════════ ESFORÇO ═══════════════ -->
+  <div class="pnl" id="pnl-esf">
+
+    <div class="g3" id="esf-kpis">
+      <div class="kpi"><div class="kpi-lbl">Esforço Total</div><div class="kpi-val" id="esf-total">–</div><div class="kpi-sub">pontos somados</div></div>
+      <div class="kpi"><div class="kpi-lbl">Meta por Dev</div><div class="kpi-val" id="esf-meta">–</div><div class="kpi-sub">pontos esperados</div></div>
+      <div class="kpi"><div class="kpi-lbl">Devs Ativos</div><div class="kpi-val" id="esf-devs">–</div><div class="kpi-sub">com esforço registrado</div></div>
+    </div>
+
+    <div class="sec" style="margin-top:10px">
+      <div class="stitle"><span class="stitle-lbl">Esforço por Dev vs Meta</span></div>
+      <div class="cw" style="height:300px"><canvas id="chart-esforco"></canvas></div>
+      <div class="meta-note">Linha tracejada = meta (<span id="meta-val">–</span> pontos)</div>
+    </div>
+
+    <div class="sec">
+      <div class="stitle"><span class="stitle-lbl">Detalhamento por Dev</span></div>
+      <div id="esf-table-wrap" class="loading">Carregando…</div>
+    </div>
+
+    <div id="esf-insights-wrap"></div>
+
+  </div>
+
+  <!-- ═══════════════ AUDITORIA ═══════════════ -->
+  <div class="pnl" id="pnl-aud">
+
+    <div class="g2" style="margin-top:0">
+      <div class="kpi"><div class="kpi-lbl">Sem Hierarquia</div><div class="kpi-val" id="aud-sem-hier">–</div><div class="kpi-sub">issues/bugs sem Feature parent</div></div>
+      <div class="kpi"><div class="kpi-lbl">Fora da Sprint</div><div class="kpi-val" id="aud-fora-sprint">–</div><div class="kpi-sub">cards ativos sem sprint</div></div>
+    </div>
+
+    <div class="sec">
+      <div class="stitle"><span class="stitle-lbl">Cards sem Hierarquia</span></div>
+      <div id="aud-hier-wrap" class="loading">Carregando…</div>
+    </div>
+
+    <div class="sec">
+      <div class="stitle"><span class="stitle-lbl">Cards Ativos Fora da Sprint</span></div>
+      <div id="aud-sprint-wrap" class="loading">Carregando…</div>
+    </div>
+
+  </div>
+
+</div><!-- .dash -->
+
+<script>
+// ─── State ───────────────────────────────────────────────────────
+const charts = {};
+const LS_KEY = 'dashboard-sieg-filters';
+
+function saveFilters() {
+  const f = getRawFilters();
+  localStorage.setItem(LS_KEY, JSON.stringify(f));
+}
+
+function loadSavedFilters() {
+  try { return JSON.parse(localStorage.getItem(LS_KEY)) || {}; } catch { return {}; }
+}
+
+function getRawFilters() {
+  const sprints = [...document.querySelectorAll('.sprint-chip.checked')].map(el => el.dataset.id);
+  const team = document.getElementById('team-filter').value;
+  const dateFrom = document.getElementById('date-from').value;
+  const dateTo = document.getElementById('date-to').value;
+  return { sprints, team, dateFrom, dateTo };
+}
+
+function getFilters() { return getRawFilters(); }
+
+function selectAllSprints() {
+  document.querySelectorAll('.sprint-chip').forEach(el => el.classList.add('checked'));
+  saveFilters();
+}
+
+function clearSprints() {
+  document.querySelectorAll('.sprint-chip').forEach(el => el.classList.remove('checked'));
+  saveFilters();
+}
+
+function qs(params) {
+  const p = new URLSearchParams();
+  if (params.sprints?.length) p.set('sprints', params.sprints.join(','));
+  if (params.team && params.team !== 'all') p.set('team', params.team);
+  if (params.dateFrom) p.set('dateFrom', params.dateFrom);
+  if (params.dateTo) p.set('dateTo', params.dateTo);
+  return p.toString() ? '?' + p.toString() : '';
+}
+
+async function apiFetch(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+
+// ─── Utils ───────────────────────────────────────────────────────
+function teamColor(team) {
+  const m = { Alpha:'#3b9ae1', Bravo:'#2ecc71', Charlie:'#f39c12', Delta:'#a55eea' };
+  return m[team] || '#7878a0';
+}
+
+function typeClass(t) {
+  return t === 'Issue' ? 'bi' : t === 'Bug' ? 'bb' : 'bt';
+}
+
+function destroyChart(id) {
+  if (charts[id]) { charts[id].destroy(); delete charts[id]; }
+}
+
+function stateBadge(s) {
+  const cls = s === 'Concluído' ? 'cg' : s === 'Pronto para produção' ? 'cb' : s === 'Fazendo' || s === 'Testes' ? 'ca' : '';
+  return `<span class="chip ${cls}">${s}</span>`;
+}
+
+// ─── Health check ─────────────────────────────────────────────────
+async function checkHealth() {
+  try {
+    await apiFetch('/api/health');
+    document.getElementById('status-dot').className = 'status-dot ok';
+  } catch {
+    document.getElementById('status-dot').className = 'status-dot err';
+  }
+}
+
+// ─── Cycle Time ──────────────────────────────────────────────────
+async function loadCycleTime(f) {
+  try {
+    const data = await apiFetch('/api/cycletime' + qs(f));
+
+    for (const tipo of ['Issue', 'Bug', 'Ticket']) {
+      const d = data[tipo];
+      if (tipo === 'Issue') {
+        document.getElementById('ct-issue-med').textContent = d ? d.mediana + 'd' : '–';
+        document.getElementById('ct-issue-p85').textContent = d ? `P85: ${d.p85}d  ·  n=${d.count}` : '';
+      }
+      if (tipo === 'Bug') {
+        document.getElementById('ct-bug-med').textContent = d ? d.mediana + 'd' : '–';
+        document.getElementById('ct-bug-p85').textContent = d ? `P85: ${d.p85}d  ·  n=${d.count}` : '';
+      }
+    }
+
+    // Scatter
+    destroyChart('scatter');
+    const scatter = (data.scatter || []).slice(0, 200);
+    const typeColors = { Issue: '#3b9ae1', Bug: '#e05555', Ticket: '#a55eea' };
+    const datasets = ['Issue','Bug','Ticket'].map(tipo => ({
+      label: tipo,
+      data: scatter.filter(p => p.tipo === tipo).map(p => ({ x: p.date, y: p.cycleTime, id: p.id })),
+      backgroundColor: typeColors[tipo] + 'bb',
+      pointRadius: 5,
+      pointHoverRadius: 7
+    }));
+
+    const ctx = document.getElementById('chart-scatter').getContext('2d');
+    charts['scatter'] = new Chart(ctx, {
+      type: 'scatter',
+      data: { datasets },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: { labels: { color: '#7878a0', font: { size: 10 } } },
+          tooltip: { callbacks: { label: ctx => `#${ctx.raw.id} — ${ctx.raw.y}d` } }
+        },
+        scales: {
+          x: { type: 'category', ticks: { color: '#7878a0', font: { size: 9 } }, grid: { color: 'rgba(255,255,255,.04)' } },
+          y: { ticks: { color: '#7878a0', font: { size: 9 }, callback: v => v + 'd' }, grid: { color: 'rgba(255,255,255,.04)' }, beginAtZero: true }
+        }
+      }
+    });
+  } catch(e) { console.error('cycletime', e); }
+}
+
+// ─── Throughput ──────────────────────────────────────────────────
+async function loadThroughput(f) {
+  try {
+    const data = await apiFetch('/api/throughput' + qs(f));
+    document.getElementById('tp-total').textContent = data.total ?? '–';
+
+    // Por sprint
+    destroyChart('tp-sprint');
+    const sprintLabels = (data.porSprint || []).map(s => s.sprint);
+    const ctx1 = document.getElementById('chart-throughput-sprint').getContext('2d');
+    charts['tp-sprint'] = new Chart(ctx1, {
+      type: 'bar',
+      data: {
+        labels: sprintLabels,
+        datasets: [
+          { label: 'Pronto p/ Produção', data: (data.porSprint||[]).map(s=>s.pronto), backgroundColor: '#3b9ae180', borderRadius: 3 },
+          { label: 'Concluído', data: (data.porSprint||[]).map(s=>s.concluido), backgroundColor: '#2ecc7180', borderRadius: 3 }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { labels: { color: '#7878a0', font: { size: 10 } } } },
+        scales: {
+          x: { ticks: { color: '#7878a0', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,.04)' } },
+          y: { ticks: { color: '#7878a0', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,.04)' }, beginAtZero: true }
+        }
+      }
+    });
+
+    // Por tipo
+    destroyChart('tp-tipo');
+    const pt = data.porTipo || {};
+    const ctx2 = document.getElementById('chart-throughput-tipo').getContext('2d');
+    charts['tp-tipo'] = new Chart(ctx2, {
+      type: 'bar',
+      data: {
+        labels: ['Issue','Bug','Ticket'],
+        datasets: [
+          { label: 'Pronto p/ Produção', data: [pt.Issue?.pronto||0, pt.Bug?.pronto||0, pt.Ticket?.pronto||0], backgroundColor: '#3b9ae180', borderRadius: 3 },
+          { label: 'Concluído', data: [pt.Issue?.concluido||0, pt.Bug?.concluido||0, pt.Ticket?.concluido||0], backgroundColor: '#2ecc7180', borderRadius: 3 }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { labels: { color: '#7878a0', font: { size: 10 } } } },
+        scales: {
+          x: { ticks: { color: '#7878a0', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,.04)' } },
+          y: { ticks: { color: '#7878a0', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,.04)' }, beginAtZero: true }
+        }
+      }
+    });
+
+    // Por dev list
+    const devWrap = document.getElementById('throughput-dev-list');
+    const devs = (data.porDev || []).slice(0, 10);
+    if (!devs.length) { devWrap.innerHTML = '<div class="empty">Sem dados</div>'; return; }
+    const max = Math.max(...devs.map(d => d.pronto + d.concluido), 1);
+    devWrap.innerHTML = devs.map(d => {
+      const total = d.pronto + d.concluido;
+      const pct = Math.round((total / max) * 100);
+      return `<div class="sprint-row">
+        <span class="sprint-name" style="width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;" title="${d.dev}">${d.dev.split(' ')[0]}</span>
+        <div class="sprint-bar-wrap">
+          <div class="pb"><div class="pf" style="width:${pct}%;background:${teamColor(d.team)}"></div></div>
+        </div>
+        <span style="font-size:10px;font-weight:500;margin-left:6px;width:20px;text-align:right">${total}</span>
+      </div>`;
+    }).join('');
+  } catch(e) { console.error('throughput', e); }
+}
+
+// ─── Épicos ───────────────────────────────────────────────────────
+async function loadEpicos(f) {
+  try {
+    const data = await apiFetch('/api/epicos' + qs(f));
+
+    // Donuts
+    function buildDonut(canvasId, pct, color) {
+      destroyChart(canvasId);
+      const ctx = document.getElementById(canvasId).getContext('2d');
+      charts[canvasId] = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          datasets: [{
+            data: [pct, 100 - pct],
+            backgroundColor: [color, 'rgba(255,255,255,.07)'],
+            borderWidth: 0,
+            hoverOffset: 0
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: true,
+          cutout: '72%',
+          plugins: { legend: { display: false }, tooltip: { enabled: false } },
+          animation: { duration: 600 }
+        }
+      });
+    }
+
+    const dPct = data.delivery?.pct ?? 0;
+    const diPct = data.discovery?.pct ?? 0;
+    buildDonut('chart-donut-delivery', dPct, '#3b9ae1');
+    buildDonut('chart-donut-discovery', diPct, '#2ecc71');
+    document.getElementById('donut-delivery-pct').textContent = dPct + '%';
+    document.getElementById('donut-discovery-pct').textContent = diPct + '%';
+
+    const planejado = data.planejado ?? 0;
+    const outOfScope = data.outOfScope ?? 0;
+    const total = planejado + outOfScope || 1;
+    document.getElementById('pb-planejado').style.width = Math.round((planejado / total) * 100) + '%';
+    document.getElementById('lbl-planejado').textContent = planejado;
+    document.getElementById('lbl-outofscope').textContent = outOfScope;
+
+    // Épicos table
+    const wrap = document.getElementById('epicos-table-wrap');
+    const items = [...(data.delivery?.items || []).map(i => ({...i, cat:'Delivery'})),
+                   ...(data.discovery?.items || []).map(i => ({...i, cat:'Discovery'}))];
+    if (!items.length) { wrap.innerHTML = '<div class="empty">Nenhum épico encontrado</div>'; return; }
+    wrap.innerHTML = `<table>
+      <thead><tr><th>ID</th><th>Título</th><th>Categoria</th><th>Estado</th></tr></thead>
+      <tbody>${items.map(i => `<tr>
+        <td style="color:var(--m);font-size:10px">#${i.id}</td>
+        <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${i.title}">${i.title}</td>
+        <td><span class="chip ${i.cat==='Delivery'?'cb':'cp'}">${i.cat}</span></td>
+        <td>${i.concluido ? '<span class="chip cg">Concluído</span>' : `<span class="chip">${i.state}</span>`}</td>
+      </tr>`).join('')}</tbody>
+    </table>`;
+  } catch(e) { console.error('epicos', e); }
+}
+
+// ─── Sprint Completion ────────────────────────────────────────────
+async function loadSprintCompletion(f) {
+  try {
+    const data = await apiFetch('/api/sprintcompletion' + qs(f));
+    const wrap = document.getElementById('sprint-completion-wrap');
+    const sprints = data.sprints || [];
+
+    // KPI: média
+    const avg = sprints.length ? Math.round(sprints.reduce((s,sp)=>s+sp.pctConcluido,0)/sprints.length) : null;
+    document.getElementById('sc-pct').textContent = avg !== null ? avg + '%' : '–';
+
+    if (!sprints.length) { wrap.innerHTML = '<div class="empty">Sem dados para as sprints selecionadas</div>'; return; }
+
+    wrap.innerHTML = `<table>
+      <thead><tr><th>Sprint</th><th class="r">Planejado</th><th class="r">Concluído</th><th class="r">% Concluído</th><th class="r">Mid-Sprint</th><th class="r">% Mid-Sprint</th></tr></thead>
+      <tbody>${sprints.map(sp => `<tr>
+        <td style="font-weight:500">${sp.sprint}</td>
+        <td class="r">${sp.planejado}</td>
+        <td class="r">${sp.concluido}</td>
+        <td class="r"><span class="chip ${sp.pctConcluido>=80?'cg':sp.pctConcluido>=60?'ca':'cr'}">${sp.pctConcluido}%</span></td>
+        <td class="r">${sp.midSprint}</td>
+        <td class="r"><span class="chip ${sp.pctMidSprint<=20?'cg':sp.pctMidSprint<=35?'ca':'cr'}">${sp.pctMidSprint}%</span></td>
+      </tr>`).join('')}</tbody>
+    </table>`;
+  } catch(e) { console.error('sprintcompletion', e); }
+}
+
+// ─── Esforço ──────────────────────────────────────────────────────
+async function loadEsforco(f) {
+  try {
+    const data = await apiFetch('/api/esforco' + qs(f));
+    const { devs = [], totalTime = 0, meta = 80, insights = [] } = data;
+
+    document.getElementById('esf-total').textContent = totalTime;
+    document.getElementById('esf-meta').textContent = meta;
+    document.getElementById('esf-devs').textContent = devs.length;
+    document.getElementById('meta-val').textContent = meta;
+
+    if (!devs.length) {
+      document.getElementById('esf-table-wrap').innerHTML = '<div class="empty">Sem dados</div>';
+      destroyChart('esforco');
+      return;
+    }
+
+    // Bar chart
+    destroyChart('esforco');
+    const labels = devs.map(d => d.dev.split(' ')[0]);
+    const ctx = document.getElementById('chart-esforco').getContext('2d');
+    charts['esforco'] = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [
+          { label: 'Issue', data: devs.map(d=>d.Issue), backgroundColor: '#3b9ae1aa', borderRadius: 2, stack: 'e' },
+          { label: 'Bug', data: devs.map(d=>d.Bug), backgroundColor: '#e05555aa', borderRadius: 2, stack: 'e' },
+          { label: 'Ticket', data: devs.map(d=>d.Ticket), backgroundColor: '#a55eaaaa', borderRadius: 2, stack: 'e' }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        plugins: {
+          legend: { labels: { color: '#7878a0', font: { size: 10 } } },
+          annotation: { annotations: { metaLine: {
+            type: 'line', yMin: meta, yMax: meta,
+            borderColor: '#e09020', borderWidth: 1,
+            borderDash: [4, 3],
+            label: { content: `Meta ${meta}`, enabled: true, color: '#e09020', font: { size: 9 } }
+          }}}
+        },
+        scales: {
+          x: { ticks: { color: '#7878a0', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,.04)' }, stacked: true },
+          y: { ticks: { color: '#7878a0', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,.04)' }, stacked: true, beginAtZero: true }
+        }
+      }
+    });
+
+    // Table
+    const wrap = document.getElementById('esf-table-wrap');
+    wrap.innerHTML = `<table>
+      <thead><tr><th>Dev</th><th class="r">Issue</th><th class="r">Bug</th><th class="r">Ticket</th><th class="r">Total</th><th class="r">vs Meta</th></tr></thead>
+      <tbody>${devs.map(d => {
+        const cls = d.vsMeta >= 10 ? 'cg' : d.vsMeta >= -12 ? 'ca' : 'cr';
+        const sign = d.vsMeta >= 0 ? '+' : '';
+        return `<tr>
+          <td>${d.dev}</td>
+          <td class="r"><span class="btype bi">${d.Issue}</span></td>
+          <td class="r"><span class="btype bb">${d.Bug}</span></td>
+          <td class="r"><span class="btype bt">${d.Ticket}</span></td>
+          <td class="r" style="font-weight:500">${d.total}</td>
+          <td class="r"><span class="chip ${cls}">${sign}${d.vsMeta}%</span></td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table>`;
+
+    // Insights
+    const insWrap = document.getElementById('esf-insights-wrap');
+    if (insights.length) {
+      insWrap.innerHTML = `<div class="insight"><div class="insight-title">Insights automáticos</div>${insights.map(i=>`<div>· ${i}</div>`).join('')}</div>`;
+    } else {
+      insWrap.innerHTML = '';
+    }
+  } catch(e) { console.error('esforco', e); }
+}
+
+// ─── Auditoria ────────────────────────────────────────────────────
+async function loadAuditoria(f) {
+  try {
+    const data = await apiFetch('/api/auditoria' + qs(f));
+
+    document.getElementById('aud-sem-hier').textContent = data.semHierarquia?.total ?? '–';
+    document.getElementById('aud-fora-sprint').textContent = data.foraSprint?.total ?? '–';
+
+    // Sem hierarquia
+    const hierWrap = document.getElementById('aud-hier-wrap');
+    const hierItems = data.semHierarquia?.items || [];
+    if (!hierItems.length) {
+      hierWrap.innerHTML = '<div class="empty">Nenhum card sem hierarquia</div>';
+    } else {
+      hierWrap.innerHTML = `<table>
+        <thead><tr><th>ID</th><th>Tipo</th><th>Título</th><th>Estado</th><th>Nível Faltante</th></tr></thead>
+        <tbody>${hierItems.map(i=>`<tr>
+          <td style="color:var(--m);font-size:10px">#${i.id}</td>
+          <td><span class="btype ${typeClass(i.tipo)}">${i.tipo}</span></td>
+          <td style="max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${i.title}">${i.title}</td>
+          <td>${stateBadge(i.state)}</td>
+          <td><span class="chip cr">${i.nivelFaltante}</span></td>
+        </tr>`).join('')}</tbody>
+      </table>`;
+    }
+
+    // Fora da sprint
+    const spWrap = document.getElementById('aud-sprint-wrap');
+    const spItems = data.foraSprint?.items || [];
+    if (!spItems.length) {
+      spWrap.innerHTML = '<div class="empty">Nenhum card ativo fora da sprint</div>';
+    } else {
+      spWrap.innerHTML = `<table>
+        <thead><tr><th>ID</th><th>Tipo</th><th>Título</th><th>Estado</th><th>Responsável</th></tr></thead>
+        <tbody>${spItems.map(i=>`<tr>
+          <td style="color:var(--m);font-size:10px">#${i.id}</td>
+          <td><span class="btype ${typeClass(i.tipo)}">${i.tipo}</span></td>
+          <td style="max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${i.title}">${i.title}</td>
+          <td>${stateBadge(i.state)}</td>
+          <td>${i.assignedTo}</td>
+        </tr>`).join('')}</tbody>
+      </table>`;
+    }
+  } catch(e) { console.error('auditoria', e); }
+}
+
+// ─── Load all ─────────────────────────────────────────────────────
+function loadAll() {
+  const f = getFilters();
+  const activeTab = document.querySelector('.tb.on')?.dataset.p;
+
+  if (activeTab === 'prod') {
+    loadCycleTime(f);
+    loadThroughput(f);
+    loadEpicos(f);
+    loadSprintCompletion(f);
+  } else if (activeTab === 'esf') {
+    loadEsforco(f);
+  } else if (activeTab === 'aud') {
+    loadAuditoria(f);
+  }
+}
+
+// ─── Tabs ─────────────────────────────────────────────────────────
+document.querySelectorAll('.tb').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('.tb').forEach(x => x.classList.remove('on'));
+    document.querySelectorAll('.pnl').forEach(x => x.classList.remove('on'));
+    b.classList.add('on');
+    document.getElementById('pnl-' + b.dataset.p).classList.add('on');
+    loadAll();
+  });
+});
+
+// ─── Aplicar filtros ──────────────────────────────────────────────
+function applyFilters() {
+  saveFilters();
+  loadAll();
+}
+
+// ─── Render sprint chips ──────────────────────────────────────────
+function renderSprintChips(sprints, savedIds) {
+  const today = new Date();
+  const container = document.getElementById('sprint-chips');
+
+  // Se não há seleção salva, seleciona as últimas 3 sprints ou a atual
+  let toSelect = savedIds;
+  if (!toSelect || !toSelect.length) {
+    const current = sprints.find(s => s.isCurrent);
+    if (current) {
+      // Seleciona atual + 2 anteriores
+      const idx = sprints.indexOf(current);
+      toSelect = sprints.slice(Math.max(0, idx - 2), idx + 1).map(s => s.id);
+    } else {
+      // Seleciona as 3 mais recentes
+      toSelect = sprints.slice(-3).map(s => s.id);
+    }
+  }
+
+  function fmtDate(d) {
+    if (!d) return '';
+    const [, , dd] = d.split('-');
+    const months = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+    const m = months[parseInt(d.split('-')[1]) - 1];
+    return `${parseInt(dd)}/${m}`;
+  }
+
+  container.innerHTML = sprints.map(s => {
+    const checked = toSelect.includes(s.id) ? 'checked' : '';
+    const current = s.isCurrent ? 'current' : '';
+    const dateLabel = s.startDate && s.endDate
+      ? `${fmtDate(s.startDate)}–${fmtDate(s.endDate)}`
+      : '';
+    return `<div class="sprint-chip ${checked} ${current}" data-id="${s.id}" onclick="toggleSprint(this)" title="${s.name}${s.isCurrent ? ' · Sprint atual' : ''}">
+      <span class="sprint-chip-id">${s.id}</span>
+      ${dateLabel ? `<span class="sprint-chip-date">${dateLabel}</span>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function toggleSprint(el) {
+  el.classList.toggle('checked');
+  saveFilters();
+}
+
+// ─── Render team dropdown ─────────────────────────────────────────
+function renderTeams(teams, savedTeam) {
+  const sel = document.getElementById('team-filter');
+  sel.innerHTML = '<option value="all">Todos</option>' +
+    teams.map(t => `<option value="${t}" ${t === savedTeam ? 'selected' : ''}>${t}</option>`).join('');
+  sel.addEventListener('change', saveFilters);
+}
+
+// ─── Init ─────────────────────────────────────────────────────────
+async function init() {
+  const saved = loadSavedFilters();
+  const today = new Date().toISOString().split('T')[0];
+
+  // Restaura datas
+  document.getElementById('date-from').value = saved.dateFrom || '2026-01-01';
+  document.getElementById('date-to').value = saved.dateTo || today;
+  document.getElementById('date-from').addEventListener('change', saveFilters);
+  document.getElementById('date-to').addEventListener('change', saveFilters);
+
+  // Carrega sprints e times em paralelo
+  const [sprints, teams] = await Promise.all([
+    apiFetch('/api/sprints').catch(() => []),
+    apiFetch('/api/teams').catch(() => [])
+  ]);
+
+  renderSprintChips(sprints, saved.sprints || []);
+  renderTeams(teams, saved.team || 'all');
+
+  checkHealth();
+  loadAll();
+}
+
+init();
+</script>
+</body>
+</html>
