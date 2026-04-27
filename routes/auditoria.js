@@ -15,7 +15,7 @@ async function getAuditoria({ team }) {
     WHERE [System.WorkItemType] IN ('Issue', 'Bug', 'Ticket')
     AND [System.State] NOT IN ('Removed', 'Concluído')
     AND [System.TeamProject] = '${project}'
-    AND [System.Parent] = ''
+    AND [System.Parent] = 0
     ${teamClause}
     ORDER BY [System.WorkItemType]
   `;
@@ -49,8 +49,8 @@ async function getAuditoria({ team }) {
 
   // Executa queries em paralelo
   const [orfaosIds, foraSprintIds] = await Promise.all([
-    wiql(queryOrfaos).catch(() => []),
-    wiql(queryForaSprint).catch(() => [])
+    wiql(queryOrfaos).catch(err => { console.error('[auditoria] semHierarquia WIQL:', err.message); return []; }),
+    wiql(queryForaSprint).catch(err => { console.error('[auditoria] foraSprint WIQL:', err.message); return []; })
   ]);
 
   const [orfaosItems, foraSprintItems] = await Promise.all([

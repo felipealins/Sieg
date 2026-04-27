@@ -8,6 +8,7 @@ const { getEsforco } = require('./routes/esforco');
 const { getEpicos } = require('./routes/epicos');
 const { getSprintCompletion } = require('./routes/sprintCompletion');
 const { getAuditoria } = require('./routes/auditoria');
+const { getIniciativas } = require('./routes/iniciativas');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -69,6 +70,32 @@ app.get('/api/sprintcompletion', wrap(async (req, res) => {
 app.get('/api/auditoria', wrap(async (req, res) => {
   const data = await getAuditoria(parseFilters(req.query));
   res.json(data);
+}));
+
+// GET /api/iniciativas?team=all&type=delivery|discovery|all&quarter=26Q2
+app.get('/api/iniciativas', wrap(async (req, res) => {
+  const filters = parseFilters(req.query);
+  filters.type = req.query.type || 'all';
+  filters.quarter = req.query.quarter || null;
+  const data = await getIniciativas(filters);
+  res.json(data);
+}));
+
+// GET /api/config — retorna configuração do quarter atual
+app.get('/api/config', wrap(async (req, res) => {
+  const deliveryTag = process.env.QUARTER_TAG_DELIVERY || '26Q2-Delivery';
+  const currentQuarter = deliveryTag.replace(/-(?:Delivery|Discovery)$/i, '');
+  const m = currentQuarter.match(/^(\d{2})Q(\d)$/);
+  const quarters = [];
+  if (m) {
+    const yy = parseInt(m[1]);
+    for (let y = yy; y <= yy + 1; y++) {
+      for (let q = 1; q <= 4; q++) quarters.push(`${y}Q${q}`);
+    }
+  } else {
+    quarters.push(currentQuarter);
+  }
+  res.json({ currentQuarter, quarters });
 }));
 
 // GET /api/sprints — lista sprints com datas e flag isCurrent

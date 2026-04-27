@@ -38,17 +38,35 @@ html,body{background:var(--bg);color:var(--t);font-family:'Outfit',system-ui,san
 .factions{display:flex;gap:3px;}
 .faction{background:none;border:0.5px solid var(--b);color:var(--m);font-size:9px;font-family:inherit;padding:2px 6px;border-radius:4px;cursor:pointer;transition:all .15s;}
 .faction:hover{color:var(--t);border-color:rgba(255,255,255,.2);}
-.sprints{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
-.sck{display:none;}
-.sprint-chip{display:inline-flex;flex-direction:column;align-items:center;padding:4px 8px;border-radius:6px;border:0.5px solid var(--b);cursor:pointer;transition:all .15s;background:var(--card2);user-select:none;gap:1px;}
-.sprint-chip:hover{border-color:rgba(255,255,255,.2);}
-.sprint-chip.checked{background:rgba(59,154,225,.15);border-color:rgba(59,154,225,.4);}
-.sprint-chip.current{border-color:var(--amber);}
-.sprint-chip.current.checked{background:rgba(224,144,32,.12);border-color:var(--amber);}
-.sprint-chip-id{font-size:10px;font-weight:500;color:var(--t);}
-.sprint-chip-date{font-size:8px;color:var(--m);}
-.sprint-chip.current .sprint-chip-id::after{content:'·';color:var(--amber);margin-left:3px;}
 .fsep{width:0.5px;height:24px;background:var(--b);flex-shrink:0;}
+
+/* Sprint Picker */
+.sprint-picker{position:relative;min-width:220px;}
+.sprint-picker-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--card2);border:0.5px solid var(--b);border-radius:5px;padding:5px 10px;cursor:pointer;font-size:11px;color:var(--t);min-width:200px;transition:border-color .15s;}
+.sprint-picker-btn:hover{border-color:rgba(255,255,255,.2);}
+.sprint-picker-btn.open{border-color:rgba(59,154,225,.5);border-radius:5px 5px 0 0;}
+.sprint-picker-count{background:var(--alpha);color:#fff;padding:1px 6px;border-radius:3px;font-size:9px;font-weight:500;}
+.sprint-picker-arrow{font-size:8px;color:var(--m);transition:transform .15s;}
+.sprint-picker-btn.open .sprint-picker-arrow{transform:rotate(180deg);}
+.sprint-dropdown{position:absolute;top:100%;left:0;right:0;background:var(--card);border:0.5px solid rgba(59,154,225,.5);border-top:none;border-radius:0 0 5px 5px;z-index:100;display:none;max-height:320px;overflow:hidden;flex-direction:column;}
+.sprint-dropdown.show{display:flex;}
+.sprint-search{padding:8px;border-bottom:0.5px solid var(--b);}
+.sprint-search input{width:100%;background:var(--card2);border:0.5px solid var(--b);border-radius:4px;padding:5px 8px;font-size:10px;color:var(--t);outline:none;}
+.sprint-search input:focus{border-color:rgba(59,154,225,.5);}
+.sprint-search input::placeholder{color:var(--m);}
+.sprint-actions{display:flex;gap:4px;padding:6px 8px;border-bottom:0.5px solid var(--b);}
+.sprint-list{flex:1;overflow-y:auto;max-height:220px;padding:4px 0;}
+.sprint-item{display:flex;align-items:center;gap:8px;padding:6px 10px;cursor:pointer;transition:background .1s;font-size:11px;}
+.sprint-item:hover{background:rgba(255,255,255,.04);}
+.sprint-item.hidden{display:none;}
+.sprint-item input{display:none;}
+.sprint-check{width:14px;height:14px;border:1px solid var(--b);border-radius:3px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s;}
+.sprint-item.checked .sprint-check{background:var(--alpha);border-color:var(--alpha);}
+.sprint-item.checked .sprint-check::after{content:'✓';font-size:9px;color:#fff;}
+.sprint-item.current .sprint-id::after{content:' ●';color:var(--amber);font-size:6px;}
+.sprint-id{font-weight:500;color:var(--t);min-width:28px;}
+.sprint-name{color:var(--m);font-size:10px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.sprint-dates{color:var(--m);font-size:9px;}
 select,input[type=date]{background:var(--card2);color:var(--t);border:0.5px solid var(--b);border-radius:5px;padding:3px 7px;font-size:10px;font-family:inherit;outline:none;}
 select:focus,input[type=date]:focus{border-color:rgba(59,154,225,.5);}
 .abtn{background:var(--alpha);color:#fff;border:none;border-radius:5px;padding:4px 14px;font-size:10px;font-family:inherit;cursor:pointer;transition:opacity .15s;font-weight:500;}
@@ -140,6 +158,53 @@ th.c,td.c{text-align:center;}
 
 /* Meta line chart overlay note */
 .meta-note{font-size:9px;color:var(--m);margin-top:4px;}
+
+/* Iniciativas */
+.ini-fbar{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
+.ini-fbar select{font-size:11px;}
+.type-toggle{display:flex;gap:2px;background:rgba(255,255,255,.05);border-radius:6px;padding:2px;}
+.type-btn{background:none;border:none;color:var(--m);font-size:10px;font-family:inherit;padding:4px 10px;border-radius:5px;cursor:pointer;transition:all .15s;}
+.type-btn.on{background:rgba(255,255,255,.1);color:var(--t);}
+.team-card{background:var(--card);border:0.5px solid var(--b);border-radius:8px;padding:12px 14px;margin-top:10px;}
+.team-card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.team-card-name{font-size:12px;font-weight:500;}
+.team-card-stats{display:flex;align-items:center;gap:8px;font-size:10px;color:var(--m);}
+.team-card-pct{font-size:14px;font-weight:500;}
+.ini-list{display:flex;flex-direction:column;gap:3px;margin-top:8px;}
+.ini-item{display:flex;align-items:center;gap:8px;padding:5px 7px;border-radius:5px;background:rgba(255,255,255,.02);}
+.ini-item-title{flex:1;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ini-item-id{font-size:10px;color:var(--m);text-decoration:none;flex-shrink:0;}
+.ini-item-id:hover{color:var(--alpha);}
+
+/* Accordion */
+.ini-acc{display:flex;flex-direction:column;gap:2px;}
+.ini-acc-row{border:0.5px solid var(--b);border-radius:6px;overflow:hidden;background:var(--card2);}
+.ini-acc-header{display:flex;align-items:center;gap:8px;padding:9px 12px;cursor:pointer;transition:background .15s;}
+.ini-acc-header:hover{background:rgba(255,255,255,.03);}
+.ini-acc-arrow{font-size:8px;color:var(--m);width:12px;flex-shrink:0;transition:transform .15s;}
+.ini-acc-title{flex:1;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.ini-acc-team{font-size:10px;color:var(--m);flex-shrink:0;}
+.ini-acc-pct{font-size:10px;flex-shrink:0;font-weight:500;}
+.cm{background:rgba(120,120,160,.15);color:#7878a0;}
+
+/* Métricas sugeridas */
+.met-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px;}
+@media(max-width:800px){.met-grid{grid-template-columns:1fr;}}
+.met-card{background:var(--card);border:0.5px solid var(--b);border-radius:8px;padding:14px;}
+.met-card-header{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
+.met-card-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.met-card-title{font-size:12px;font-weight:500;}
+.met-card-sub{font-size:9px;color:var(--m);margin-top:1px;}
+.met-item{display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:0.5px solid var(--b);}
+.met-item:last-child{border:none;padding-bottom:0;}
+.met-item-dot{width:6px;height:6px;border-radius:50%;margin-top:4px;flex-shrink:0;}
+.met-item-body{flex:1;}
+.met-item-name{font-size:11px;font-weight:500;}
+.met-item-desc{font-size:10px;color:var(--m);margin-top:2px;line-height:1.5;}
+.met-status{display:inline-block;padding:1px 6px;border-radius:3px;font-size:9px;font-weight:500;margin-top:3px;}
+.ms-missing{background:rgba(224,85,85,.15);color:#e05555;}
+.ms-partial{background:rgba(224,144,32,.15);color:#e09020;}
+.ms-ok{background:rgba(29,158,117,.15);color:#1d9e75;}
 </style>
 </head>
 <body>
@@ -154,34 +219,66 @@ th.c,td.c{text-align:center;}
       <button class="tb on" data-p="prod">Produtividade</button>
       <button class="tb" data-p="esf">Esforço</button>
       <button class="tb" data-p="aud">Controle e Auditoria</button>
+      <button class="tb" data-p="ini">Iniciativas</button>
+      <button class="tb" data-p="met">Métricas</button>
     </div>
   </div>
 
   <!-- Filter bar -->
-  <div class="fbar">
-    <div class="fbar-row">
+  <div class="fbar" id="fbar">
+    <div class="fbar-row" data-tabs="prod,esf">
       <span class="flbl">Sprint</span>
-      <div class="factions">
-        <button class="faction" onclick="selectAllSprints()">Todas</button>
-        <button class="faction" onclick="clearSprints()">Nenhuma</button>
+      <div class="sprint-picker" id="sprint-picker">
+        <div class="sprint-picker-btn" onclick="toggleSprintDropdown()">
+          <span id="sprint-picker-label">Selecione sprints</span>
+          <span class="sprint-picker-count" id="sprint-picker-count">0</span>
+          <span class="sprint-picker-arrow">▼</span>
+        </div>
+        <div class="sprint-dropdown" id="sprint-dropdown">
+          <div class="sprint-search">
+            <input type="text" id="sprint-search" placeholder="Buscar sprint..." oninput="filterSprintList(this.value)">
+          </div>
+          <div class="sprint-actions">
+            <button class="faction" onclick="selectAllSprints()">Todas</button>
+            <button class="faction" onclick="clearSprints()">Nenhuma</button>
+            <button class="faction" onclick="selectLastN(5)">Últimas 5</button>
+            <button class="faction" onclick="selectLastN(10)">Últimas 10</button>
+          </div>
+          <div class="sprint-list" id="sprint-list">
+            <span class="fbar-loading" style="padding:12px;display:block;text-align:center;">carregando…</span>
+          </div>
+        </div>
       </div>
-      <div class="sprints" id="sprint-chips"><span class="fbar-loading">carregando…</span></div>
     </div>
-    <div class="fsep"></div>
-    <div class="fbar-row">
+    <div class="fsep" data-tabs="prod,esf"></div>
+    <div class="fbar-row" data-tabs="prod,esf,aud,ini">
       <span class="flbl">Time</span>
       <select id="team-filter">
         <option value="all">Todos</option>
       </select>
     </div>
-    <div class="fsep"></div>
-    <div class="fbar-row">
+    <div class="fsep" data-tabs="prod,esf"></div>
+    <div class="fbar-row" data-tabs="prod,esf">
       <span class="flbl">Período</span>
       <input type="date" id="date-from">
       <span style="font-size:10px;color:var(--m)">até</span>
       <input type="date" id="date-to">
     </div>
-    <button class="abtn" id="apply-btn" onclick="applyFilters()">Aplicar</button>
+    <div class="fsep" data-tabs="ini"></div>
+    <div class="fbar-row" data-tabs="ini">
+      <span class="flbl">Quarter</span>
+      <select id="ini-quarter"></select>
+    </div>
+    <div class="fsep" data-tabs="ini"></div>
+    <div class="fbar-row" data-tabs="ini">
+      <span class="flbl">Tipo</span>
+      <div class="type-toggle">
+        <button class="type-btn on" data-t="all" onclick="setIniType(this)">Todos</button>
+        <button class="type-btn" data-t="delivery" onclick="setIniType(this)">Delivery</button>
+        <button class="type-btn" data-t="discovery" onclick="setIniType(this)">Discovery</button>
+      </div>
+    </div>
+    <button class="abtn" id="apply-btn" data-tabs="prod,esf,aud,ini" onclick="applyFilters()">Aplicar</button>
   </div>
 
   <!-- ═══════════════ PRODUTIVIDADE ═══════════════ -->
@@ -302,12 +399,198 @@ th.c,td.c{text-align:center;}
 
   </div>
 
+  <!-- ═══════════════ INICIATIVAS ═══════════════ -->
+  <div class="pnl" id="pnl-ini">
+
+    <div class="g4" style="margin-bottom:0">
+      <div class="kpi"><div class="kpi-lbl">Total Épicos</div><div class="kpi-val" id="ini-total">–</div></div>
+      <div class="kpi"><div class="kpi-lbl">Concluídos</div><div class="kpi-val" id="ini-concluido">–</div></div>
+      <div class="kpi"><div class="kpi-lbl">% Concluído</div><div class="kpi-val" id="ini-pct">–</div></div>
+      <div class="kpi"><div class="kpi-lbl">Times</div><div class="kpi-val" id="ini-times">–</div></div>
+    </div>
+
+    <div id="ini-teams-wrap"><div class="loading">Carregando…</div></div>
+
+  </div>
+
+  <!-- ═══════════════ MÉTRICAS ═══════════════ -->
+  <div class="pnl" id="pnl-met">
+
+    <div class="sec" style="margin-top:0;background:rgba(59,154,225,.06);border-color:rgba(59,154,225,.2)">
+      <div style="font-size:11px;color:var(--alpha);line-height:1.6;">
+        Abaixo estão as métricas atualmente medidas e sugestões de métricas não capturadas.
+        Cada item indica o impacto e como implementar com os dados já disponíveis no Azure DevOps.
+      </div>
+    </div>
+
+    <div class="met-grid">
+
+      <div class="met-card">
+        <div class="met-card-header">
+          <div class="met-card-icon" style="background:rgba(59,154,225,.15)">🚀</div>
+          <div><div class="met-card-title">DORA — Métricas de Entrega</div><div class="met-card-sub">Padrão Google/DORA para saúde de engenharia</div></div>
+        </div>
+        <div class="met-item">
+          <div class="met-item-dot" style="background:#e05555"></div>
+          <div class="met-item-body">
+            <div class="met-item-name">Deployment Frequency</div>
+            <div class="met-item-desc">Quantas vezes por semana/dia o time entrega em produção. Hoje medimos throughput por sprint mas não por deploy real.</div>
+            <span class="met-status ms-missing">Não medido</span>
+          </div>
+        </div>
+        <div class="met-item">
+          <div class="met-item-dot" style="background:#e05555"></div>
+          <div class="met-item-body">
+            <div class="met-item-name">Change Failure Rate</div>
+            <div class="met-item-desc">% de entregas que causam incidente/rollback. Rastrear via tag "regressão" ou work items de hotfix.</div>
+            <span class="met-status ms-missing">Não medido</span>
+          </div>
+        </div>
+        <div class="met-item">
+          <div class="met-item-dot" style="background:#e05555"></div>
+          <div class="met-item-body">
+            <div class="met-item-name">MTTR (Mean Time to Restore)</div>
+            <div class="met-item-desc">Tempo médio para resolver incidente. Medir por cycle time de Bugs com tag "hotfix" ou prioridade P0/P1.</div>
+            <span class="met-status ms-missing">Não medido</span>
+          </div>
+        </div>
+        <div class="met-item">
+          <div class="met-item-dot" style="background:#e09020"></div>
+          <div class="met-item-body">
+            <div class="met-item-name">Lead Time for Changes</div>
+            <div class="met-item-desc">Cycle time já captura parte disso. Falta medir desde criação do item (não só início do trabalho) até entrega.</div>
+            <span class="met-status ms-partial">Parcial</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="met-card">
+        <div class="met-card-header">
+          <div class="met-card-icon" style="background:rgba(46,204,113,.15)">🌊</div>
+          <div><div class="met-card-title">Flow Metrics</div><div class="met-card-sub">Eficiência e fluxo do trabalho</div></div>
+        </div>
+        <div class="met-item">
+          <div class="met-item-dot" style="background:#e05555"></div>
+          <div class="met-item-body">
+            <div class="met-item-name">Work In Progress (WIP) por Dev</div>
+            <div class="met-item-desc">Itens ativos simultâneos por pessoa. Dados disponíveis via cards em estado "Fazendo" + AssignedTo. WIP alto = context switch = lentidão.</div>
+            <span class="met-status ms-missing">Não medido</span>
+          </div>
+        </div>
+        <div class="met-item">
+          <div class="met-item-dot" style="background:#e05555"></div>
+          <div class="met-item-body">
+            <div class="met-item-name">Flow Efficiency</div>
+            <div class="met-item-desc">% do cycle time em trabalho ativo vs. espera. Requer rastrear transições de estado por item (dados de updates já disponíveis na API).</div>
+            <span class="met-status ms-missing">Não medido</span>
+          </div>
+        </div>
+        <div class="met-item">
+          <div class="met-item-dot" style="background:#e09020"></div>
+          <div class="met-item-body">
+            <div class="met-item-name">Aging WIP</div>
+            <div class="met-item-desc">Items que estão em andamento há mais de X dias sem avançar. Identificável por items em estado ativo + data de última atualização.</div>
+            <span class="met-status ms-partial">Parcial (auditoria)</span>
+          </div>
+        </div>
+        <div class="met-item">
+          <div class="met-item-dot" style="background:#1d9e75"></div>
+          <div class="met-item-body">
+            <div class="met-item-name">Throughput por Sprint</div>
+            <div class="met-item-desc">Já medido com breakdown por tipo e dev. Boa base para previsibilidade.</div>
+            <span class="met-status ms-ok">Medido</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="met-card">
+        <div class="met-card-header">
+          <div class="met-card-icon" style="background:rgba(224,85,85,.15)">🛡️</div>
+          <div><div class="met-card-title">Qualidade & Regressão</div><div class="met-card-sub">Saúde do produto</div></div>
+        </div>
+        <div class="met-item">
+          <div class="met-item-dot" style="background:#e05555"></div>
+          <div class="met-item-body">
+            <div class="met-item-name">Bug Escape Rate</div>
+            <div class="met-item-desc">Bugs criados em produção vs. bugs encontrados internamente. Tags "produção" vs. "qa" em Bugs poderiam capturar isso.</div>
+            <span class="met-status ms-missing">Não medido</span>
+          </div>
+        </div>
+        <div class="met-item">
+          <div class="met-item-dot" style="background:#e05555"></div>
+          <div class="met-item-body">
+            <div class="met-item-name">Ratio Bug/Feature por Sprint</div>
+            <div class="met-item-desc">Proporção de bugs vs. features entregues. Sinal de dívida técnica acumulando. Dado disponível no throughput — só precisa de visualização separada.</div>
+            <span class="met-status ms-missing">Não medido</span>
+          </div>
+        </div>
+        <div class="met-item">
+          <div class="met-item-dot" style="background:#e09020"></div>
+          <div class="met-item-body">
+            <div class="met-item-name">Itens Reabertos</div>
+            <div class="met-item-desc">Work items que voltaram de "Concluído" para estado ativo. Sinal de qualidade baixa na entrega. Rastreável via histórico de atualizações.</div>
+            <span class="met-status ms-partial">Não medido (dados disponíveis)</span>
+          </div>
+        </div>
+        <div class="met-item">
+          <div class="met-item-dot" style="background:#e09020"></div>
+          <div class="met-item-body">
+            <div class="met-item-name">Dívida Técnica Explícita</div>
+            <div class="met-item-desc">Issues com tag "tech-debt" como % do backlog. Hoje só visível na auditoria de hierarquia. Merece KPI próprio.</div>
+            <span class="met-status ms-partial">Parcial</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="met-card">
+        <div class="met-card-header">
+          <div class="met-card-icon" style="background:rgba(165,94,234,.15)">🎯</div>
+          <div><div class="met-card-title">Previsibilidade & Planejamento</div><div class="met-card-sub">Confiabilidade das estimativas</div></div>
+        </div>
+        <div class="met-item">
+          <div class="met-item-dot" style="background:#e05555"></div>
+          <div class="met-item-body">
+            <div class="met-item-name">Accuracy de Estimativa</div>
+            <div class="met-item-desc">Esforço estimado (Custom.EstimateEffort) vs. cycle time real. Já temos ambos os dados — falta cruzá-los por item.</div>
+            <span class="met-status ms-missing">Não medido</span>
+          </div>
+        </div>
+        <div class="met-item">
+          <div class="met-item-dot" style="background:#e05555"></div>
+          <div class="met-item-body">
+            <div class="met-item-name">Scope Creep por Sprint</div>
+            <div class="met-item-desc">% de itens adicionados mid-sprint fora dos acordados no planejamento. Sprint Completion já capta adições — falta calcular impacto vs. planejado.</div>
+            <span class="met-status ms-missing">Não medido</span>
+          </div>
+        </div>
+        <div class="met-item">
+          <div class="met-item-dot" style="background:#1d9e75"></div>
+          <div class="met-item-body">
+            <div class="met-item-name">Sprint Completion Rate</div>
+            <div class="met-item-desc">Já medido com breakdown de itens planejados vs. entregues. Continuar refinando com tendência histórica.</div>
+            <span class="met-status ms-ok">Medido</span>
+          </div>
+        </div>
+        <div class="met-item">
+          <div class="met-item-dot" style="background:#1d9e75"></div>
+          <div class="met-item-body">
+            <div class="met-item-name">Cycle Time por Tipo</div>
+            <div class="met-item-desc">Já medido com P50/P85/P95. Base para Monte Carlo e previsões de entrega.</div>
+            <span class="met-status ms-ok">Medido</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
 </div><!-- .dash -->
 
 <script>
 // ─── State ───────────────────────────────────────────────────────
 const charts = {};
 const LS_KEY = 'dashboard-sieg-filters';
+let azureUrl = '';
 
 function saveFilters() {
   const f = getRawFilters();
@@ -319,7 +602,7 @@ function loadSavedFilters() {
 }
 
 function getRawFilters() {
-  const sprints = [...document.querySelectorAll('.sprint-chip.checked')].map(el => el.dataset.id);
+  const sprints = [...document.querySelectorAll('.sprint-item.checked')].map(el => el.dataset.id);
   const team = document.getElementById('team-filter').value;
   const dateFrom = document.getElementById('date-from').value;
   const dateTo = document.getElementById('date-to').value;
@@ -329,14 +612,70 @@ function getRawFilters() {
 function getFilters() { return getRawFilters(); }
 
 function selectAllSprints() {
-  document.querySelectorAll('.sprint-chip').forEach(el => el.classList.add('checked'));
+  document.querySelectorAll('.sprint-item:not(.hidden)').forEach(el => el.classList.add('checked'));
+  updateSprintPickerLabel();
   saveFilters();
 }
 
 function clearSprints() {
-  document.querySelectorAll('.sprint-chip').forEach(el => el.classList.remove('checked'));
+  document.querySelectorAll('.sprint-item').forEach(el => el.classList.remove('checked'));
+  updateSprintPickerLabel();
   saveFilters();
 }
+
+function selectLastN(n) {
+  clearSprints();
+  const items = [...document.querySelectorAll('.sprint-item')];
+  items.slice(-n).forEach(el => el.classList.add('checked'));
+  updateSprintPickerLabel();
+  saveFilters();
+}
+
+function toggleSprintDropdown() {
+  const btn = document.querySelector('.sprint-picker-btn');
+  const dropdown = document.getElementById('sprint-dropdown');
+  btn.classList.toggle('open');
+  dropdown.classList.toggle('show');
+}
+
+function closeSprintDropdown() {
+  document.querySelector('.sprint-picker-btn')?.classList.remove('open');
+  document.getElementById('sprint-dropdown')?.classList.remove('show');
+}
+
+function filterSprintList(query) {
+  const q = query.toLowerCase();
+  document.querySelectorAll('.sprint-item').forEach(item => {
+    const text = item.textContent.toLowerCase();
+    item.classList.toggle('hidden', !text.includes(q));
+  });
+}
+
+function updateSprintPickerLabel() {
+  const selected = document.querySelectorAll('.sprint-item.checked');
+  const count = selected.length;
+  const total = document.querySelectorAll('.sprint-item').length;
+
+  document.getElementById('sprint-picker-count').textContent = count;
+
+  if (count === 0) {
+    document.getElementById('sprint-picker-label').textContent = 'Nenhuma selecionada';
+  } else if (count === total) {
+    document.getElementById('sprint-picker-label').textContent = 'Todas as sprints';
+  } else if (count <= 3) {
+    const ids = [...selected].map(el => el.dataset.id).join(', ');
+    document.getElementById('sprint-picker-label').textContent = ids;
+  } else {
+    document.getElementById('sprint-picker-label').textContent = `${count} sprints selecionadas`;
+  }
+}
+
+// Fecha dropdown ao clicar fora
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.sprint-picker')) {
+    closeSprintDropdown();
+  }
+});
 
 function qs(params) {
   const p = new URLSearchParams();
@@ -681,7 +1020,7 @@ async function loadAuditoria(f) {
       hierWrap.innerHTML = `<table>
         <thead><tr><th>ID</th><th>Tipo</th><th>Título</th><th>Estado</th><th>Nível Faltante</th></tr></thead>
         <tbody>${hierItems.map(i=>`<tr>
-          <td style="color:var(--m);font-size:10px">#${i.id}</td>
+          <td style="font-size:10px"><a href="${azureUrl}/${i.id}" target="_blank" style="color:var(--m);text-decoration:none" onmouseover="this.style.color='var(--alpha)'" onmouseout="this.style.color='var(--m)'">#${i.id}</a></td>
           <td><span class="btype ${typeClass(i.tipo)}">${i.tipo}</span></td>
           <td style="max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${i.title}">${i.title}</td>
           <td>${stateBadge(i.state)}</td>
@@ -699,7 +1038,7 @@ async function loadAuditoria(f) {
       spWrap.innerHTML = `<table>
         <thead><tr><th>ID</th><th>Tipo</th><th>Título</th><th>Estado</th><th>Responsável</th></tr></thead>
         <tbody>${spItems.map(i=>`<tr>
-          <td style="color:var(--m);font-size:10px">#${i.id}</td>
+          <td style="font-size:10px"><a href="${azureUrl}/${i.id}" target="_blank" style="color:var(--m);text-decoration:none" onmouseover="this.style.color='var(--alpha)'" onmouseout="this.style.color='var(--m)'">#${i.id}</a></td>
           <td><span class="btype ${typeClass(i.tipo)}">${i.tipo}</span></td>
           <td style="max-width:250px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${i.title}">${i.title}</td>
           <td>${stateBadge(i.state)}</td>
@@ -708,6 +1047,133 @@ async function loadAuditoria(f) {
       </table>`;
     }
   } catch(e) { console.error('auditoria', e); }
+}
+
+// ─── Iniciativas ──────────────────────────────────────────────────
+let _iniType = 'all';
+
+function setIniType(btn) {
+  document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  _iniType = btn.dataset.t;
+}
+
+function iniStateClass(state) {
+  if (!state) return 'cm';
+  const s = state.toLowerCase();
+  if (s === 'concluído') return 'cg';
+  if (s.includes('desenvolvimento') || s.includes('fazendo') || s.includes('testes') || s.includes('validação')) return 'cb';
+  if (s.includes('pronto') || s.includes('refinado') || s.includes('refinamento')) return 'ca';
+  if (s.includes('discovery')) return 'cp';
+  if (s.includes('backlog') || s === 'novo') return 'cm';
+  return 'ca';
+}
+
+function toggleIniRow(id) {
+  const el = document.getElementById('ini-epicos-' + id);
+  const arrow = document.getElementById('ini-arrow-' + id);
+  if (!el) return;
+  const open = el.style.display !== 'none';
+  el.style.display = open ? 'none' : 'block';
+  if (arrow) arrow.textContent = open ? '▶' : '▼';
+}
+
+async function loadIniciativas() {
+  const f = getFilters();
+  const quarter = document.getElementById('ini-quarter')?.value || '';
+  const type = _iniType;
+  const params = new URLSearchParams();
+  if (quarter) params.set('quarter', quarter);
+  if (type && type !== 'all') params.set('type', type);
+  if (f.team && f.team !== 'all') params.set('team', f.team);
+
+  const wrap = document.getElementById('ini-teams-wrap');
+  wrap.innerHTML = '<div class="loading">Carregando…</div>';
+
+  try {
+    const data = await apiFetch('/api/iniciativas?' + params.toString());
+
+    document.getElementById('ini-total').textContent = data.total ?? '–';
+    document.getElementById('ini-concluido').textContent = data.concluido ?? '–';
+    document.getElementById('ini-pct').textContent = data.total ? data.pct + '%' : '–';
+    document.getElementById('ini-times').textContent = data.byTeam?.length ?? '–';
+
+    if (!data.iniciativas?.length) {
+      wrap.innerHTML = '<div class="empty">Nenhuma iniciativa encontrada para os filtros selecionados</div>';
+      return;
+    }
+
+    // ── Accordion de Iniciativas ──────────────────────────────────
+    const iniRows = data.iniciativas.map(i => {
+      const rowKey = i.id ?? 'orphan';
+      const stateChip = `<span class="chip ${iniStateClass(i.state)}">${i.state}</span>`;
+      const pct = i.pct ?? 0;
+      const pctColor = i.allConcluido ? 'var(--green)' : pct >= 60 ? 'var(--amber)' : 'var(--red)';
+      const pctLabel = i.totalEpicos > 0
+        ? `${i.epicosConcluidos}/${i.totalEpicos} épicos · ${pct}%`
+        : 'sem épicos';
+      const opacity = i.allConcluido ? 'opacity:.55' : '';
+      const idLink = i.id
+        ? `<a href="${azureUrl}/${i.id}" target="_blank" class="ini-item-id" onclick="event.stopPropagation()">#${i.id}</a>`
+        : '';
+
+      const epicoRows = i.epicos.length
+        ? i.epicos.map(e => {
+            const tipoBadge = e.tipo === 'delivery'
+              ? '<span class="chip cb" style="font-size:9px">D</span>'
+              : '<span class="chip cp" style="font-size:9px">Dsc</span>';
+            return `<tr>
+              <td style="font-size:10px"><a href="${azureUrl}/${e.id}" target="_blank" style="color:var(--m);text-decoration:none" onmouseover="this.style.color='var(--alpha)'" onmouseout="this.style.color='var(--m)'">#${e.id}</a></td>
+              <td>${tipoBadge}</td>
+              <td style="max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${e.title}">${e.title}</td>
+              <td><span class="chip ${iniStateClass(e.state)}">${e.state}</span></td>
+            </tr>`;
+          }).join('')
+        : `<tr><td colspan="4" class="empty" style="padding:10px">Sem épicos cadastrados</td></tr>`;
+
+      return `<div class="ini-acc-row" style="${opacity}">
+        <div class="ini-acc-header" onclick="toggleIniRow('${rowKey}')">
+          <span id="ini-arrow-${rowKey}" class="ini-acc-arrow">▶</span>
+          ${idLink}
+          <span class="ini-acc-title" title="${i.title}">${i.title}</span>
+          <span class="ini-acc-team">${i.team}</span>
+          ${(i.startDate || i.targetDate) ? `<span style="font-size:9px;color:var(--m);flex-shrink:0">${i.startDate ? i.startDate.slice(5).replace('-','/') : '?'} → ${i.targetDate ? i.targetDate.slice(5).replace('-','/') : '?'}</span>` : ''}
+          ${stateChip}
+          <span class="ini-acc-pct" style="color:${pctColor}">${pctLabel}</span>
+        </div>
+        ${i.totalEpicos > 0 ? `<div class="pb" style="margin:0 12px 2px 32px"><div class="pf" style="width:${pct}%;background:${pctColor}"></div></div>` : ''}
+        <div id="ini-epicos-${rowKey}" style="display:none;padding:6px 12px 8px 32px">
+          <table>
+            <thead><tr><th>ID</th><th>Tipo</th><th>Épico</th><th>Estado</th></tr></thead>
+            <tbody>${epicoRows}</tbody>
+          </table>
+        </div>
+      </div>`;
+    }).join('');
+
+    // ── Resumo por Time (abaixo) ──────────────────────────────────
+    const teamCards = data.byTeam.map(t => {
+      const pctColor = t.pct >= 80 ? 'var(--green)' : t.pct >= 40 ? 'var(--amber)' : 'var(--red)';
+      return `<div class="team-card">
+        <div class="team-card-header">
+          <span class="team-card-name">${t.team}</span>
+          <div class="team-card-stats">
+            <span>${t.concluido}/${t.total} iniciativas</span>
+            <span class="chip ${t.pct >= 80 ? 'cg' : t.pct >= 40 ? 'ca' : 'cr'}">${t.pct}%</span>
+          </div>
+        </div>
+        <div class="pb"><div class="pf" style="width:${t.pct}%;background:${pctColor}"></div></div>
+      </div>`;
+    }).join('');
+
+    wrap.innerHTML = `
+      <div class="sec" style="margin-top:10px">
+        <div class="stitle"><span class="stitle-lbl">Iniciativas do Quarter</span></div>
+        <div class="ini-acc">${iniRows}</div>
+      </div>
+      ${teamCards ? `<div class="g4" style="margin-top:10px">${teamCards}</div>` : ''}`;
+
+  } catch(e) { console.error('iniciativas', e); wrap.innerHTML = '<div class="empty">Erro ao carregar</div>'; }
 }
 
 // ─── Load all ─────────────────────────────────────────────────────
@@ -724,7 +1190,19 @@ function loadAll() {
     loadEsforco(f);
   } else if (activeTab === 'aud') {
     loadAuditoria(f);
+  } else if (activeTab === 'ini') {
+    loadIniciativas();
   }
+}
+
+// ─── Filter bar visibility por aba ────────────────────────────────
+function updateFilterBar(tab) {
+  const fbar = document.getElementById('fbar');
+  fbar.style.display = tab === 'met' ? 'none' : '';
+  fbar.querySelectorAll('[data-tabs]').forEach(el => {
+    const tabs = el.dataset.tabs.split(',');
+    el.style.display = tabs.includes(tab) ? '' : 'none';
+  });
 }
 
 // ─── Tabs ─────────────────────────────────────────────────────────
@@ -734,6 +1212,7 @@ document.querySelectorAll('.tb').forEach(b => {
     document.querySelectorAll('.pnl').forEach(x => x.classList.remove('on'));
     b.classList.add('on');
     document.getElementById('pnl-' + b.dataset.p).classList.add('on');
+    updateFilterBar(b.dataset.p);
     loadAll();
   });
 });
@@ -744,48 +1223,49 @@ function applyFilters() {
   loadAll();
 }
 
-// ─── Render sprint chips ──────────────────────────────────────────
-function renderSprintChips(sprints, savedIds) {
-  const today = new Date();
-  const container = document.getElementById('sprint-chips');
+// ─── Render sprint list ───────────────────────────────────────────
+function renderSprintList(sprints, savedIds) {
+  const container = document.getElementById('sprint-list');
 
-  // Se não há seleção salva, seleciona as últimas 3 sprints ou a atual
+  // Se não há seleção salva, seleciona as últimas 5 sprints ou a atual
   let toSelect = savedIds;
   if (!toSelect || !toSelect.length) {
     const current = sprints.find(s => s.isCurrent);
     if (current) {
-      // Seleciona atual + 2 anteriores
       const idx = sprints.indexOf(current);
-      toSelect = sprints.slice(Math.max(0, idx - 2), idx + 1).map(s => s.id);
+      toSelect = sprints.slice(Math.max(0, idx - 4), idx + 1).map(s => s.id);
     } else {
-      // Seleciona as 3 mais recentes
-      toSelect = sprints.slice(-3).map(s => s.id);
+      toSelect = sprints.slice(-5).map(s => s.id);
     }
   }
 
   function fmtDate(d) {
     if (!d) return '';
-    const [, , dd] = d.split('-');
+    const [yy, mm, dd] = d.split('-');
     const months = ['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
-    const m = months[parseInt(d.split('-')[1]) - 1];
-    return `${parseInt(dd)}/${m}`;
+    return `${parseInt(dd)}/${months[parseInt(mm) - 1]}`;
   }
 
   container.innerHTML = sprints.map(s => {
     const checked = toSelect.includes(s.id) ? 'checked' : '';
     const current = s.isCurrent ? 'current' : '';
     const dateLabel = s.startDate && s.endDate
-      ? `${fmtDate(s.startDate)}–${fmtDate(s.endDate)}`
+      ? `${fmtDate(s.startDate)} – ${fmtDate(s.endDate)}`
       : '';
-    return `<div class="sprint-chip ${checked} ${current}" data-id="${s.id}" onclick="toggleSprint(this)" title="${s.name}${s.isCurrent ? ' · Sprint atual' : ''}">
-      <span class="sprint-chip-id">${s.id}</span>
-      ${dateLabel ? `<span class="sprint-chip-date">${dateLabel}</span>` : ''}
+    return `<div class="sprint-item ${checked} ${current}" data-id="${s.id}" onclick="toggleSprintItem(this)">
+      <span class="sprint-check"></span>
+      <span class="sprint-id">${s.id}</span>
+      <span class="sprint-name">${s.name}</span>
+      <span class="sprint-dates">${dateLabel}</span>
     </div>`;
   }).join('');
+
+  updateSprintPickerLabel();
 }
 
-function toggleSprint(el) {
+function toggleSprintItem(el) {
   el.classList.toggle('checked');
+  updateSprintPickerLabel();
   saveFilters();
 }
 
@@ -814,9 +1294,25 @@ async function init() {
     apiFetch('/api/teams').catch(() => [])
   ]);
 
-  renderSprintChips(sprints, saved.sprints || []);
+  renderSprintList(sprints, saved.sprints || []);
   renderTeams(teams, saved.team || 'all');
 
+  apiFetch('/api/health').then(h => {
+    azureUrl = `https://dev.azure.com/${h.org}/${h.project}/_workitems/edit`;
+  }).catch(() => {});
+
+  apiFetch('/api/config').then(cfg => {
+    const sel = document.getElementById('ini-quarter');
+    cfg.quarters.forEach(q => {
+      const opt = document.createElement('option');
+      opt.value = q;
+      opt.textContent = q.replace(/(\d{2})(Q\d)/, '20$1 $2');
+      if (q === cfg.currentQuarter) opt.selected = true;
+      sel.appendChild(opt);
+    });
+  }).catch(() => {});
+
+  updateFilterBar('prod');
   checkHealth();
   loadAll();
 }
