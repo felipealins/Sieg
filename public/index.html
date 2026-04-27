@@ -96,6 +96,9 @@ select:focus,input[type=date]:focus{border-color:rgba(59,154,225,.5);}
 .sec{background:var(--card);border:0.5px solid var(--b);border-radius:8px;padding:14px;margin-top:10px;}
 .stitle{font-size:11px;font-weight:500;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;}
 .stitle-lbl{display:flex;align-items:center;gap:6px;}
+.help-ic{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;background:rgba(255,255,255,.1);color:var(--m);font-size:9px;font-style:normal;cursor:help;position:relative;flex-shrink:0;line-height:1;}
+.help-ic:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 7px);left:50%;transform:translateX(-50%);background:#1a2232;border:1px solid rgba(255,255,255,.14);border-radius:7px;padding:9px 13px;font-size:10.5px;line-height:1.55;color:var(--t);width:280px;z-index:200;white-space:normal;pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,.4);}
+.help-ic:hover::before{content:'';position:absolute;bottom:calc(100% + 1px);left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:#1a2232;z-index:201;pointer-events:none;}
 .cw{position:relative;width:100%;}
 
 /* Chips */
@@ -216,10 +219,10 @@ th.c,td.c{text-align:center;}
     <span class="badge bdg-q">Q2 2026</span>
     <span id="status-dot" class="status-dot" title="Conexão Azure DevOps"></span>
     <div class="tabs">
-      <button class="tb on" data-p="prod">Produtividade</button>
-      <button class="tb" data-p="esf">Esforço</button>
+      <button class="tb on" data-p="ini">Iniciativas</button>
+      <button class="tb" data-p="prod">Produtividade</button>
       <button class="tb" data-p="aud">Controle e Auditoria</button>
-      <button class="tb" data-p="ini">Iniciativas</button>
+      <button class="tb" data-p="esf">Esforço</button>
       <button class="tb" data-p="met">Métricas</button>
     </div>
   </div>
@@ -282,7 +285,7 @@ th.c,td.c{text-align:center;}
   </div>
 
   <!-- ═══════════════ PRODUTIVIDADE ═══════════════ -->
-  <div class="pnl on" id="pnl-prod">
+  <div class="pnl" id="pnl-prod">
 
     <!-- KPIs -->
     <div class="g4" id="kpi-row">
@@ -294,25 +297,25 @@ th.c,td.c{text-align:center;}
 
     <!-- Throughput por sprint -->
     <div class="sec">
-      <div class="stitle"><span class="stitle-lbl">Throughput por Sprint</span></div>
+      <div class="stitle"><span class="stitle-lbl">Throughput por Sprint<i class="help-ic" data-tip="Cards em 'Pronto para produção' ou 'Concluído' agrupados por sprint de iteração. Conta Issues, Bugs e Tickets. Cada barra mostra os dois estados em cores distintas para o período filtrado.">?</i></span></div>
       <div class="cw" style="height:200px"><canvas id="chart-throughput-sprint"></canvas></div>
     </div>
 
     <!-- Throughput por tipo + por dev -->
     <div class="g2" style="margin-top:10px">
       <div class="sec">
-        <div class="stitle"><span class="stitle-lbl">Por Tipo</span></div>
+        <div class="stitle"><span class="stitle-lbl">Por Tipo<i class="help-ic" data-tip="Distribuição dos itens entregues por tipo de work item: Issue, Bug e Ticket. Mesmo conjunto de dados do Throughput por Sprint no período selecionado.">?</i></span></div>
         <div class="cw" style="height:180px"><canvas id="chart-throughput-tipo"></canvas></div>
       </div>
       <div class="sec">
-        <div class="stitle"><span class="stitle-lbl">Por Dev (Top 10)</span></div>
+        <div class="stitle"><span class="stitle-lbl">Por Dev (Top 10)<i class="help-ic" data-tip="Top 10 desenvolvedores por volume de itens entregues. Baseado no campo 'Assigned To' dos cards em 'Pronto para produção' ou 'Concluído' no período filtrado.">?</i></span></div>
         <div id="throughput-dev-list" class="loading">Carregando…</div>
       </div>
     </div>
 
     <!-- Épicos -->
     <div class="sec">
-      <div class="stitle"><span class="stitle-lbl">Épicos do Quarter</span></div>
+      <div class="stitle"><span class="stitle-lbl">Épicos do Quarter<i class="help-ic" data-tip="Épicos (AzDev) com tag do quarter atual (ex: 26Q2-Delivery ou 26Q2-Discovery). % concluído = épicos em estado 'Concluído' / total. 'Out of Scope' = tag OUTOFSCOPE presente.">?</i></span></div>
       <div class="g2">
         <div>
           <div class="donuts">
@@ -343,13 +346,13 @@ th.c,td.c{text-align:center;}
 
     <!-- Sprint Completion -->
     <div class="sec">
-      <div class="stitle"><span class="stitle-lbl">Sprint Completion</span></div>
+      <div class="stitle"><span class="stitle-lbl">Sprint Completion<i class="help-ic" data-tip="% de cards completados vs planejados por sprint. Planejado = todos os cards na iteração; Entregue = cards em 'Pronto para produção' ou 'Concluído' ao final da sprint.">?</i></span></div>
       <div id="sprint-completion-wrap" class="loading">Carregando…</div>
     </div>
 
     <!-- Cycle Time Scatter -->
     <div class="sec">
-      <div class="stitle"><span class="stitle-lbl">Cycle Time — Scatter (últimos 90 dias)</span></div>
+      <div class="stitle"><span class="stitle-lbl">Cycle Time — Scatter<i class="help-ic" data-tip="Dias entre o card entrar em 'Para fazer' e chegar em 'Pronto para produção'. Cada ponto = 1 card. Calculado via histórico de transições de estado no Azure DevOps. Limitado a 150 itens mais recentes.">?</i></span></div>
       <div class="cw scatter-wrap"><canvas id="chart-scatter"></canvas></div>
     </div>
 
@@ -365,13 +368,13 @@ th.c,td.c{text-align:center;}
     </div>
 
     <div class="sec" style="margin-top:10px">
-      <div class="stitle"><span class="stitle-lbl">Esforço por Dev vs Meta</span></div>
+      <div class="stitle"><span class="stitle-lbl">Esforço por Dev vs Meta<i class="help-ic" data-tip="Soma do campo 'Estimate Effort' por desenvolvedor. A linha tracejada representa a meta configurada (padrão: 80 pontos). Inclui todos os tipos de card (Issue, Bug, Ticket) no período filtrado.">?</i></span></div>
       <div class="cw" style="height:300px"><canvas id="chart-esforco"></canvas></div>
       <div class="meta-note">Linha tracejada = meta (<span id="meta-val">–</span> pontos)</div>
     </div>
 
     <div class="sec">
-      <div class="stitle"><span class="stitle-lbl">Detalhamento por Dev</span></div>
+      <div class="stitle"><span class="stitle-lbl">Detalhamento por Dev<i class="help-ic" data-tip="Breakdown do esforço (Estimate Effort) por tipo de card (Issue, Bug, Ticket) para cada desenvolvedor. Inclui % de variação em relação à meta e alertas automáticos de desvio.">?</i></span></div>
       <div id="esf-table-wrap" class="loading">Carregando…</div>
     </div>
 
@@ -388,23 +391,23 @@ th.c,td.c{text-align:center;}
     </div>
 
     <div class="sec">
-      <div class="stitle"><span class="stitle-lbl">Cards sem Hierarquia</span></div>
+      <div class="stitle"><span class="stitle-lbl">Cards sem Hierarquia<i class="help-ic" data-tip="Issues, Bugs e Tickets ativos sem Feature pai no Azure DevOps. Indica itens criados fora da estrutura de planejamento (hierarquia esperada: Iniciativa → Épico → Feature → Issue/Bug/Ticket).">?</i></span></div>
       <div id="aud-hier-wrap" class="loading">Carregando…</div>
     </div>
 
     <div class="sec">
-      <div class="stitle"><span class="stitle-lbl">Cards Ativos Fora da Sprint</span></div>
+      <div class="stitle"><span class="stitle-lbl">Cards Ativos Fora da Sprint<i class="help-ic" data-tip="Cards não finalizados e não removidos sem sprint (iteração) associada. Indica work não planejado ou esquecido. Inclui Issues, Bugs e Tickets em qualquer estado ativo.">?</i></span></div>
       <div id="aud-sprint-wrap" class="loading">Carregando…</div>
     </div>
 
   </div>
 
   <!-- ═══════════════ INICIATIVAS ═══════════════ -->
-  <div class="pnl" id="pnl-ini">
+  <div class="pnl on" id="pnl-ini">
 
     <div class="g4" style="margin-bottom:0">
-      <div class="kpi"><div class="kpi-lbl">Total Épicos</div><div class="kpi-val" id="ini-total">–</div></div>
-      <div class="kpi"><div class="kpi-lbl">Concluídos</div><div class="kpi-val" id="ini-concluido">–</div></div>
+      <div class="kpi"><div class="kpi-lbl">Total Iniciativas</div><div class="kpi-val" id="ini-total">–</div></div>
+      <div class="kpi"><div class="kpi-lbl">Concluídas</div><div class="kpi-val" id="ini-concluido">–</div></div>
       <div class="kpi"><div class="kpi-lbl">% Concluído</div><div class="kpi-val" id="ini-pct">–</div></div>
       <div class="kpi"><div class="kpi-lbl">Times</div><div class="kpi-val" id="ini-times">–</div></div>
     </div>
@@ -1168,7 +1171,7 @@ async function loadIniciativas() {
 
     wrap.innerHTML = `
       <div class="sec" style="margin-top:10px">
-        <div class="stitle"><span class="stitle-lbl">Iniciativas do Quarter</span></div>
+        <div class="stitle"><span class="stitle-lbl">Iniciativas do Quarter<i class="help-ic" data-tip="Iniciativas do Azure DevOps (tipo 'Initiative') cujos Épicos filhos possuem a tag do quarter selecionado. % concluído = épicos filhos em 'Concluído' / total de épicos da iniciativa. Clique para expandir e ver os épicos.">?</i></span></div>
         <div class="ini-acc">${iniRows}</div>
       </div>
       ${teamCards ? `<div class="g4" style="margin-top:10px">${teamCards}</div>` : ''}`;
@@ -1312,7 +1315,7 @@ async function init() {
     });
   }).catch(() => {});
 
-  updateFilterBar('prod');
+  updateFilterBar('ini');
   checkHealth();
   loadAll();
 }

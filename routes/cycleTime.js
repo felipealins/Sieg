@@ -84,8 +84,11 @@ async function getCycleTime({ sprints, team, dateFrom, dateTo }) {
     ORDER BY [System.Id]
   `;
 
-  const ids = await wiql(query);
+  let ids = await wiql(query);
   if (!ids.length) return { Issue: null, Bug: null, Ticket: null, scatter: [] };
+
+  // Cap para evitar timeout: máximo 150 itens (cada um faz uma chamada extra à API)
+  if (ids.length > 150) ids = ids.slice(0, 150);
 
   const fields = [
     'System.Id',

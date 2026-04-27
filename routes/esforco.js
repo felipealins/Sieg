@@ -23,6 +23,11 @@ async function getEsforco({ sprints, team, dateFrom, dateTo }) {
   let dateClause = '';
   if (dateFrom && dateTo) {
     dateClause = `AND [System.ChangedDate] >= '${dateFrom}' AND [System.ChangedDate] <= '${dateTo}'`;
+  } else if (!sprints || !sprints.length) {
+    // Default: últimos 90 dias quando sem filtro de sprint/período
+    const d90 = new Date();
+    d90.setDate(d90.getDate() - 90);
+    dateClause = `AND [System.ChangedDate] >= '${d90.toISOString().split('T')[0]}'`;
   }
 
   const query = `

@@ -20,6 +20,11 @@ async function getThroughput({ sprints, team, dateFrom, dateTo }) {
   let dateClause = '';
   if (dateFrom && dateTo) {
     dateClause = `AND [Microsoft.VSTS.Common.ResolvedDate] >= '${dateFrom}' AND [Microsoft.VSTS.Common.ResolvedDate] <= '${dateTo}'`;
+  } else if (!sprints || !sprints.length) {
+    // Default: últimos 90 dias quando sem filtro de sprint/período
+    const d90 = new Date();
+    d90.setDate(d90.getDate() - 90);
+    dateClause = `AND [Microsoft.VSTS.Common.ResolvedDate] >= '${d90.toISOString().split('T')[0]}'`;
   }
 
   // Query para "Pronto para produção"
